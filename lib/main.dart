@@ -227,8 +227,6 @@ class GroupedSessionSet {
 
   int get setCount => logs.length;
 
-  DateTime get latestDate => logs.first.date;
-
   List<String> get distinctMemos {
     final seen = <String>{};
     final result = <String>[];
@@ -296,14 +294,6 @@ class WorkoutRoutine {
   final List<String> exercises;
   final int restSeconds;
   final Map<String, ExercisePrescription> prescriptions;
-
-  int get totalTargetSets {
-    if (exercises.isEmpty) return 3;
-    return exercises.fold(
-      0,
-      (sum, ex) => sum + (prescriptions[ex]?.targetSets ?? 3),
-    );
-  }
 
   ExercisePrescription prescriptionFor(
     String exercise, {
@@ -1659,8 +1649,6 @@ class _TrainingLogPageState extends State<TrainingLogPage>
     }).toList();
   }
 
-  int _todaySetsFor(String exercise) => _todayLogsFor(exercise).length;
-
   int _targetSetsForExercise(String exercise) {
     final key = exercise.trim();
     final routine = _selectedRoutine;
@@ -1801,7 +1789,7 @@ class _TrainingLogPageState extends State<TrainingLogPage>
                         shrinkWrap: true,
                         physics: const ClampingScrollPhysics(),
                         itemCount: filtered.length,
-                        separatorBuilder: (_, __) => const Divider(height: 1),
+                        separatorBuilder: (_, _) => const Divider(height: 1),
                         itemBuilder: (context, index) {
                           final ex = filtered[index];
                           return ListTile(
@@ -2117,7 +2105,7 @@ class _TrainingLogPageState extends State<TrainingLogPage>
                               shrinkWrap: true,
                               physics: const ClampingScrollPhysics(),
                               itemCount: _routines.length,
-                              separatorBuilder: (_, __) =>
+                              separatorBuilder: (_, _) =>
                                   const Divider(height: 1),
                               itemBuilder: (context, index) {
                                 final r = _routines[index];
@@ -2652,7 +2640,7 @@ class _TrainingLogPageState extends State<TrainingLogPage>
                           Expanded(
                             flex: 5,
                             child: DropdownButtonFormField<String>(
-                              value: editingId,
+                              initialValue: editingId,
                               isExpanded: true,
                               decoration: const InputDecoration(
                                 labelText: 'モード',
@@ -3776,79 +3764,71 @@ class _TrainingLogPageState extends State<TrainingLogPage>
                         ],
                       ),
                       if (_routines.isNotEmpty) ...[
-                        const SizedBox(height: 5),
-                        SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          physics: const ClampingScrollPhysics(),
-                          child: Row(
-                            children: _routines.map((routine) {
-                              final selected = routine.id == activeRoutine?.id;
-                              return Padding(
-                                padding: const EdgeInsets.only(right: 6),
-                                child: ChoiceChip(
-                                  visualDensity: VisualDensity.compact,
-                                  labelPadding: const EdgeInsets.symmetric(
-                                    horizontal: 4,
-                                  ),
-                                  label: Text(
-                                    routine.name,
-                                    softWrap: false,
-                                    style: const TextStyle(fontSize: 11.5),
-                                  ),
-                                  selected: selected,
-                                  onSelected: (_) {
-                                    setState(() {
-                                      _selectedRoutineId = routine.id;
-                                      _restDurationSec = routine.restSeconds;
-                                      if (routine.exercises.isNotEmpty) {
-                                        _exerciseController.text =
-                                            routine.exercises.first;
-                                        _syncInputsForExercise(
-                                          routine.exercises.first,
-                                        );
-                                      }
-                                    });
-                                  },
-                                ),
-                              );
-                            }).toList(),
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 5),
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        physics: const ClampingScrollPhysics(),
-                        child: Row(
-                          children: routineExercises.map((ex) {
-                            final isSelected = ex == currentExercise;
-                            return Padding(
-                              padding: const EdgeInsets.only(right: 6),
-                              child: ActionChip(
-                                visualDensity: VisualDensity.compact,
-                                labelPadding: const EdgeInsets.symmetric(
-                                  horizontal: 4,
-                                ),
-                                label: Text(
-                                  ex,
-                                  softWrap: false,
-                                  style: TextStyle(
-                                    fontSize: 11.5,
-                                    fontWeight: isSelected
-                                        ? FontWeight.bold
-                                        : FontWeight.normal,
-                                  ),
-                                ),
-                                backgroundColor: isSelected
-                                    ? Theme.of(context)
-                                        .colorScheme
-                                        .primaryContainer
-                                    : null,
-                                onPressed: () => _selectExercise(ex),
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: _routines.map((routine) {
+                            final selected = routine.id == activeRoutine?.id;
+                            return ChoiceChip(
+                              visualDensity: VisualDensity.compact,
+                              materialTapTargetSize:
+                                  MaterialTapTargetSize.shrinkWrap,
+                              labelPadding: const EdgeInsets.symmetric(
+                                horizontal: 8,
                               ),
+                              label: Text(
+                                routine.name,
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                              selected: selected,
+                              onSelected: (_) {
+                                setState(() {
+                                  _selectedRoutineId = routine.id;
+                                  _restDurationSec = routine.restSeconds;
+                                  if (routine.exercises.isNotEmpty) {
+                                    _exerciseController.text =
+                                        routine.exercises.first;
+                                    _syncInputsForExercise(
+                                      routine.exercises.first,
+                                    );
+                                  }
+                                });
+                              },
                             );
                           }).toList(),
                         ),
+                      ],
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: routineExercises.map((ex) {
+                          final isSelected = ex == currentExercise;
+                          return ActionChip(
+                            visualDensity: VisualDensity.compact,
+                            materialTapTargetSize:
+                                MaterialTapTargetSize.shrinkWrap,
+                            labelPadding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                            ),
+                            label: Text(
+                              ex,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: isSelected
+                                    ? FontWeight.bold
+                                    : FontWeight.normal,
+                              ),
+                            ),
+                            backgroundColor: isSelected
+                                ? Theme.of(context)
+                                    .colorScheme
+                                    .primaryContainer
+                                : null,
+                            onPressed: () => _selectExercise(ex),
+                          );
+                        }).toList(),
                       ),
                     ],
                   ),
