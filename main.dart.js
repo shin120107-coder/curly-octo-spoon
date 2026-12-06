@@ -88862,7 +88862,7 @@ try{r=t.dh
 q=A.U(new A.a0(A.b([400,150,400,150,600],t.t),new A.at_(),r),r.i("ah.E"))
 s=q
 v.G.navigator.vibrate(s)}catch(p){}},
-agv(){var s,r,q,p,o=this
+agv(){var s,r,q,p,o=this,n=1175
 o.akw()
 try{o.qe()
 o.u6()
@@ -88870,10 +88870,15 @@ s=o.fx
 if(s==null)return
 r=s.currentTime
 q=new A.asj(o,s,r)
-q.$4(0,880,0.35,0.22)
-q.$4(1.2,987.77,0.35,0.22)
-q.$4(2.4,880,0.35,0.22)
-q.$4(3.6,1174.66,1.4,0.25)}catch(p){}},
+q.$4(0,n,0.22,0.42)
+q.$4(0.32,880,0.22,0.42)
+q.$4(0.64,n,0.22,0.42)
+q.$4(0.96,880,0.22,0.42)
+q.$4(1.45,n,0.22,0.42)
+q.$4(1.77,880,0.22,0.42)
+q.$4(2.09,n,0.22,0.42)
+q.$4(2.41,880,0.22,0.42)
+q.$4(2.9,1320,0.65,0.42)}catch(p){}},
 Ti(a){var s,r,q=this,p=null,o=q.as,n=B.c.Xy(o,new A.asY(a))
 if(n<0)return
 s=o[n]
@@ -89560,10 +89565,11 @@ $1(a){return a},
 $S:554}
 A.asj.prototype={
 $4(a,b,c,d){var s,r,q=this.b,p=q.createOscillator(),o=q.createGain()
-p.type="sine"
+p.type="square"
 s=this.c+a
 p.frequency.setValueAtTime(b,s)
-o.gain.setValueAtTime(d,s)
+o.gain.setValueAtTime(0.001,s)
+o.gain.exponentialRampToValueAtTime(d,s+0.015)
 r=s+c
 o.gain.exponentialRampToValueAtTime(0.001,r)
 p.connect(o)
